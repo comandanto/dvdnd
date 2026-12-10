@@ -85,7 +85,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "verifier.require_auth",
         "doc": "The verifier records that ownership was verified (registry match, domain, KYB)."
       },
       {
@@ -121,7 +121,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": ""
       },
       {
@@ -133,7 +133,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": ""
       },
       {
@@ -145,7 +145,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": ""
       },
       {
@@ -342,7 +342,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": ""
       },
       {
@@ -354,7 +354,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": "Replace the verifying key (e.g. after a new trusted setup)."
       },
       {
@@ -366,7 +366,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "u32",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": "Insert a credential commitment into the tree; returns its leaf index."
       },
       {
@@ -378,7 +378,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "admin.require_auth",
         "doc": "Remove an investor's eligibility."
       },
       {
@@ -486,18 +486,6 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         "returnType": "u64",
         "auth": "investor.require_auth",
         "doc": "Verify a residence proof and register `investor` as eligible. Returns the eligible-until timestamp (`now + ELIGIBILITY_PERIOD`)."
-      },
-      {
-        "name": "address_hash",
-        "args": [
-          {
-            "name": "addr",
-            "type": "&Address"
-          }
-        ],
-        "returnType": "U256",
-        "auth": "None",
-        "doc": "address_hash = Poseidon(hi, lo) where hi || lo = sha256(XDR(ScVal::Address(addr))) split into two big-endian 128-bit halves (each < r, so canonical). Mirrored in `circuits/scripts/lib.mjs::addressHash`."
       }
     ],
     "events": [
@@ -1629,7 +1617,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "BytesN<32>",
-        "auth": "None",
+        "auth": "proposer.require_auth",
         "doc": "The proposer schedules `target.function(args)`; returns its id."
       },
       {
@@ -1653,7 +1641,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           }
         ],
         "returnType": "()",
-        "auth": "None",
+        "auth": "proposer.require_auth",
         "doc": "The proposer drops a scheduled call before it runs."
       },
       {

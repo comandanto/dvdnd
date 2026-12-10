@@ -1,29 +1,37 @@
 import { Addr, Callout, DocHeader, DocPager } from "@/components/docs";
 import { CONTRACT_REFERENCE, type ContractReferenceEntry } from "./contract-reference.generated";
 
+export const metadata = { title: "Contract reference" };
+
 function formatArgs(args: { name: string; type: string }[]): string {
   return args.map((a) => `${a.name}: ${a.type}`).join(", ");
 }
 
 function ContractSection({ entry }: { entry: ContractReferenceEntry }) {
   return (
-    <section id={entry.name} className="mt-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-semibold">{entry.title}</h2>
+    <section id={entry.name}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: "12px",
+        }}
+      >
+        <h2>{entry.title}</h2>
         {entry.testnetId ? (
           <Addr id={entry.testnetId} kind="contract" />
         ) : (
-          <span className="text-xs text-muted-foreground">Testnet ID configured via deploy</span>
+          <span className="small">Testnet ID configured via deploy</span>
         )}
       </div>
-      {entry.summary && <p className="mt-2 text-sm text-muted-foreground">{entry.summary}</p>}
+      {entry.summary && <p>{entry.summary}</p>}
 
       {entry.functions.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Entrypoints ({entry.functions.length})
-          </h3>
-          <div className="table-wrap mt-2">
+          <h3>Entrypoints ({entry.functions.length})</h3>
+          <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
@@ -56,10 +64,8 @@ function ContractSection({ entry }: { entry: ContractReferenceEntry }) {
 
       {entry.events.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Events ({entry.events.length})
-          </h3>
-          <div className="table-wrap mt-2">
+          <h3>Events ({entry.events.length})</h3>
+          <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
@@ -92,10 +98,8 @@ function ContractSection({ entry }: { entry: ContractReferenceEntry }) {
 
       {entry.errors.length > 0 && (
         <>
-          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Errors ({entry.errors.length})
-          </h3>
-          <div className="table-wrap mt-2">
+          <h3>Errors ({entry.errors.length})</h3>
+          <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
@@ -127,19 +131,25 @@ function ContractSection({ entry }: { entry: ContractReferenceEntry }) {
 
 export default function ContractReferencePage() {
   return (
-    <article className="doc">
+    <>
       <DocHeader slug="contracts" />
 
       <Callout title="Generated from Rust sources">
         This reference is generated from the Soroban contract crates under{" "}
-        <code>contracts/contracts/</code> and testnet addresses in{" "}
-        <code>app/src/lib/config.ts</code>. Run{" "}
-        <code>node scripts/generate-contract-docs.mjs</code> to refresh it.
+        <code>contracts/contracts/</code> with testnet IDs read from{" "}
+        <code>app/src/lib/config.ts</code> and{" "}
+        <code>app/src/app/docs/governance/page.tsx</code>. Run{" "}
+        <code>node scripts/generate-contract-docs.mjs</code> (or pass{" "}
+        <code>--from-wasm</code> with compiled artifacts and the{" "}
+        <code>stellar</code> CLI) to refresh it.
       </Callout>
 
-      <nav aria-label="Contracts" className="mt-6 flex flex-wrap gap-3 text-sm">
+      <nav
+        aria-label="Contracts"
+        style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}
+      >
         {CONTRACT_REFERENCE.map((c) => (
-          <a key={c.name} href={`#${c.name}`} className="underline underline-offset-4">
+          <a key={c.name} href={`#${c.name}`}>
             {c.title}
           </a>
         ))}
@@ -150,6 +160,6 @@ export default function ContractReferencePage() {
       ))}
 
       <DocPager slug="contracts" />
-    </article>
+    </>
   );
 }

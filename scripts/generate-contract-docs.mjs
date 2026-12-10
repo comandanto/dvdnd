@@ -2,11 +2,13 @@
 /**
  * Generate contract reference data from the five Soroban contracts.
  *
- * When built `.wasm` artifacts and `stellar` CLI are available (or `--from-wasm` is passed),
- * it can also inspect compiled interfaces; by default it parses the contract Rust sources
- * under `contracts/contracts/<name>/src/` so docs stay in sync even without a wasm build.
+ * By default it parses the contract Rust sources under `contracts/contracts/<name>/src/`
+ * and reads testnet contract IDs from `app/src/lib/config.ts` (and `timelock` from
+ * `app/src/app/docs/governance/page.tsx`) so docs stay in sync without requiring a wasm build.
+ * Passing `--from-wasm` inspects compiled `.wasm` interfaces with the `stellar` CLI.
  */
 
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,33 +16,34 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 
-const CONTRACTS_META = [
-  {
-    name: "registry",
-    title: "Registry",
-    testnetId: "CCL5K3BT7EKT47SLRIHL23AMKELXPY34WATWMRLKGW2ZWYOALE66Y2TZ",
-  },
-  {
-    name: "gate",
-    title: "Gate",
-    testnetId: "CBPU52XUHU4UQ3MUBOXITFNHQMOON3SDEWN2IVKPGRCZSQTRTCLGDB7N",
-  },
-  {
-    name: "offering",
-    title: "Offering",
-    testnetId: "CCJCRABWLOEOXVDRHSJXLS5HDOCUCZWY2X2N27NUP24H62N6DKYISX5P",
-  },
-  {
-    name: "vault",
-    title: "Vault",
-    testnetId: "CDU5CGRWVSMFKQWRNJLP5XAKHQAF624QTLUNCONHJ4GQHOZOVAQROHKM",
-  },
-  {
-    name: "timelock",
-    title: "Timelock",
-    testnetId: "CCHX6UXEPIXLRALJIK2JZWCQ3OLQER7HYOGFVYYYSOP2UJERLEEEGCGZ",
-  },
+const CONTRACT_NAMES = [
+  { name: "registry", title: "Registry" },
+  { name: "gate", title: "Gate" },
+  { name: "offering", title: "Offering" },
+  { name: "vault", title: "Vault" },
+  { name: "timelock", title: "Timelock" },
 ];
+
+function loadTestnetContractIds(rootDir) {
+  const ids = {};
+  const configPath = path.join(rootDir, "app", "src", "lib", "config.ts");
+  if (fs.existsSync(configPath)) {
+    const configSrc = fs.readFileSync(configPath, "utf8");
+    const testnetBlock = configSrc.match(/testnet:\s*\{[\s\S]*?contracts:\s*\{([\s\S]*?)\}/)?.[1] ?? "";
+    for (const m of testnetBlock.matchAll(/([a-zA-Z0-9_]+)\s*:\s*"(C[A-Z2-7]{55})"/g)) {
+      ids[m[1]] = m[2];
+    }
+  }
+
+  const govPath = path.join(rootDir, "app", "src", "app", "docs", "governance", "page.tsx");
+  if (!ids.timelock && fs.existsSync(govPath)) {
+    const govSrc = fs.readFileSync(govPath, "utf8");
+    const timelockMatch = govSrc.match(/const\s+TIMELOCK\s*=\s*"(C[A-Z2-7]{55})"/);
+    if (timelockMatch) ids.timelock = timelockMatch[1];
+  }
+
+  return ids;
+}
 
 function extractCrateSummary(src) {
   const lines = [];
@@ -137,10 +140,39 @@ function splitTopLevelParams(paramsText) {
   return parts;
 }
 
-function extractFunctions(src) {
+function extractImplBlock(src) {
   const implIdx = src.indexOf("#[contractimpl]");
-  if (implIdx === -1) return [];
-  const implSlice = src.slice(implIdx);
+  if (implIdx === -1) return null;
+  const openBrace = src.indexOf("{", implIdx);
+  if (openBrace === -1) return null;
+
+  let depth = 1;
+  let i = openBrace + 1;
+  while (i < src.length && depth > 0) {
+    if (src[i] === "{") depth += 1;
+    else if (src[i] === "}") depth -= 1;
+    i += 1;
+  }
+  return src.slice(openBrace + 1, i - 1);
+}
+
+function detectAuth(body) {
+  const callExprMatch = body.match(
+    /([a-zA-Z0-9_.]+(?:\([^)]*\))?)\.require_auth(?:_for_args)?\s*\(/,
+  );
+  if (callExprMatch) {
+    const cleanTarget = callExprMatch[1].replace(/\([^)]*\)/g, "");
+    return `${cleanTarget}.require_auth`;
+  }
+  if (/\brequire_admin\s*\(/.test(body)) {
+    return "admin.require_auth";
+  }
+  return "None";
+}
+
+function extractFunctions(src) {
+  const implSlice = extractImplBlock(src);
+  if (!implSlice) return [];
 
   const functions = [];
   const fnHeaderRegex = /((?:[ \t]*\/\/\/.*\r?\n)*)[ \t]*pub\s+fn\s+([a-zA-Z0-9_]+)\s*\(([\s\S]*?)\)\s*(?:->\s*([^{]+))?\s*\{/g;
@@ -165,7 +197,7 @@ function extractFunctions(src) {
       args.push({ name: pName, type: pType });
     }
 
-    // Scan balanced braces for the function body to detect `.require_auth`
+    // Scan balanced braces strictly for this function body and jump regex past it
     let braceDepth = 1;
     let i = match.index + match[0].length;
     while (i < implSlice.length && braceDepth > 0) {
@@ -174,16 +206,34 @@ function extractFunctions(src) {
       i += 1;
     }
     const body = implSlice.slice(match.index + match[0].length, i);
-    const authMatch = body.match(/([a-zA-Z0-9_.]+)\.require_auth(?:_for_args)?\s*\(/);
-    const auth = authMatch ? `${authMatch[1]}.require_auth` : "None";
+    fnHeaderRegex.lastIndex = i;
 
-    functions.push({ name, args, returnType, auth, doc });
+    functions.push({ name, args, returnType, auth: detectAuth(body), doc });
   }
   return functions;
 }
 
-export function buildContractReference(rootDir = repoRoot) {
-  return CONTRACTS_META.map((meta) => {
+function findWasmPath(rootDir, name) {
+  const candidates = [
+    path.join(rootDir, "contracts", "target", "wasm32v1-none", "release", `${name}.wasm`),
+    path.join(rootDir, "contracts", "target", "wasm32-unknown-unknown", "release", `${name}.wasm`),
+  ];
+  return candidates.find((p) => fs.existsSync(p)) ?? null;
+}
+
+function inspectWasmInterface(rootDir, name) {
+  const wasmPath = findWasmPath(rootDir, name);
+  if (!wasmPath) {
+    throw new Error(`Missing compiled wasm for ${name}. Run stellar contract build inside contracts/ first.`);
+  }
+  return execFileSync("stellar", ["contract", "info", "interface", "--wasm", wasmPath], {
+    encoding: "utf8",
+  });
+}
+
+export function buildContractReference(rootDir = repoRoot, options = {}) {
+  const testnetIds = loadTestnetContractIds(rootDir);
+  return CONTRACT_NAMES.map((meta) => {
     const srcDir = path.join(rootDir, "contracts", "contracts", meta.name, "src");
     const rsFiles = fs
       .readdirSync(srcDir)
@@ -193,10 +243,14 @@ export function buildContractReference(rootDir = repoRoot) {
       .map((f) => fs.readFileSync(path.join(srcDir, f), "utf8"))
       .join("\n");
 
+    if (options.fromWasm) {
+      inspectWasmInterface(rootDir, meta.name);
+    }
+
     return {
       name: meta.name,
       title: meta.title,
-      testnetId: meta.testnetId,
+      testnetId: testnetIds[meta.name] ?? "",
       summary: extractCrateSummary(combinedSrc),
       functions: extractFunctions(combinedSrc),
       events: extractEvents(combinedSrc),
@@ -206,7 +260,8 @@ export function buildContractReference(rootDir = repoRoot) {
 }
 
 function main() {
-  const contracts = buildContractReference(repoRoot);
+  const fromWasm = process.argv.includes("--from-wasm");
+  const contracts = buildContractReference(repoRoot, { fromWasm });
   const outPath = path.join(
     repoRoot,
     "app",
