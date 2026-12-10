@@ -14,7 +14,7 @@ import { sectorFromNace } from "./sectors";
 export type RegistryRecord = {
   /** Stable key: source + registry id. */
   key: string;
-  source: "gleif" | "fr" | "no" | "fi" | "cz" | "dk" | "gb";
+  source: "gleif" | "fr" | "no" | "fi" | "cz" | "dk" | "gb" | "ee";
   /** The registry's name, as shown to the user. */
   registry: string;
   /** The company's number in that registry (SIREN, org.nr, Y-tunnus, IČO, CVR, LEI…). */
@@ -277,6 +277,64 @@ async function britain(q: string): Promise<RegistryRecord[]> {
   }));
 }
 
+// ── Estonia: e-Business Register (ariregister.rik.ee) ─────────────────
+type EeAutocompleteItem = {
+  company_id: number;
+  reg_code: number | string;
+  name: string;
+  status: string;
+  legal_address?: string | null;
+  zip_code?: string | null;
+  legal_form?: string | null;
+  founded?: string | null;
+  emtak?: string | null;
+  nace?: string | null;
+  activity?: string | null;
+  url?: string | null;
+};
+
+function eeCityFromAddress(address: string | null | undefined): string | null {
+  if (!address) return null;
+  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    const candidate = parts[1].replace(/\s+(linn|vald)$/i, "").trim();
+    return candidate || parts[0];
+  }
+  return parts[0] ?? null;
+}
+
+export function eeRecord(c: EeAutocompleteItem): RegistryRecord {
+  const regCode = String(c.reg_code);
+  const nace = c.nace ?? c.emtak ?? null;
+  return {
+    key: `ee:${regCode}`,
+    source: "ee",
+    registry: "Estonian e-Business Register",
+    id: regCode,
+    idLabel: "Reg. code",
+    name: c.name,
+    country: 233,
+    city: eeCityFromAddress(c.legal_address),
+    address: c.legal_address ?? null,
+    sector: sectorFromNace(nace),
+    activity: c.activity ?? nace,
+    founded: c.founded ?? null,
+    employees: null,
+    website: null,
+    lei: null,
+    active: c.status === "R",
+    accounts: null,
+    url: c.url ?? `https://ariregister.rik.ee/eng/company/${regCode}`,
+  };
+}
+
+async function estonia(q: string): Promise<RegistryRecord[]> {
+  const r = await json<{ status?: string; data?: EeAutocompleteItem[] }>(
+    `https://ariregister.rik.ee/eng/api/autocomplete?q=${encodeURIComponent(q)}`,
+  );
+  return (r.data ?? []).slice(0, 6).map(eeRecord);
+}
+
 // ── GLEIF: worldwide, companies with an LEI ────────────────────────────
 type GleifRecord = {
   id: string;
@@ -330,15 +388,15 @@ export async function leiFor(registryId: string, country: number): Promise<strin
   return r.data.map(fromGleif).find((x) => x.country === country && x.active)?.lei ?? null;
 }
 
-const SOURCES = { fr: france, no: norway, fi: finland, cz: czechia, dk: denmark, gb: britain, gleif } as const;
-export const COUNTRY_SOURCE: Record<number, keyof typeof SOURCES> = { 250: "fr", 578: "no", 246: "fi", 203: "cz", 208: "dk", 826: "gb" };
+const SOURCES = { fr: france, no: norway, fi: finland, cz: czechia, dk: denmark, gb: britain, ee: estonia, gleif } as const;
+export const COUNTRY_SOURCE: Record<number, keyof typeof SOURCES> = { 250: "fr", 578: "no", 246: "fi", 203: "cz", 208: "dk", 826: "gb", 233: "ee" };
 
 /** Which sources a search uses: a country's own registry plus GLEIF, or every keyless one. */
 function sourcesFor(country?: number): (keyof typeof SOURCES)[] {
   const own = country ? COUNTRY_SOURCE[country] : undefined;
   if (own) return [own, "gleif"];
   if (country) return ["gleif"];
-  return ["fr", "no", "fi", "cz", "gb", "gleif"];
+  return ["fr", "no", "fi", "cz", "ee", "gb", "gleif"];
 }
 
 const norm = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -390,6 +448,8 @@ export async function lookupById(source: string, id: string): Promise<RegistryRe
     }
     case "cz":
       return czRecord(await json<CzSubject>(`https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/${encodeURIComponent(clean)}`));
+    case "ee":
+      return (await estonia(clean)).find((r) => r.id === clean) ?? null;
     default:
       return null;
   }

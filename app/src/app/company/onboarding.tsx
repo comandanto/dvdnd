@@ -21,6 +21,7 @@ const STEPS = ["Find", "Details", "Ownership", "Agreement"];
 /** Registries the lookup can search, by ISO numeric country. */
 const REGISTRY_COUNTRIES: { code: number; label: string }[] = [
   { code: 0, label: "Everywhere" },
+  { code: 233, label: "Estonia" },
   { code: 250, label: "France" },
   { code: 578, label: "Norway" },
   { code: 246, label: "Finland" },
@@ -142,7 +143,7 @@ function FindStep({ onPick }: { onPick: (r: RegistryRecord | "manual") => void }
         Not listed? Enter the details yourself →
       </button>
       <p className="small onb-sources">
-        Searches France&apos;s Registre national des entreprises, Norway&apos;s Brønnøysund registers, Finland&apos;s PRH, Czechia&apos;s ARES,
+        Searches Estonia&apos;s e-Business Register, France&apos;s Registre national des entreprises, Norway&apos;s Brønnøysund registers, Finland&apos;s PRH, Czechia&apos;s ARES,
         Denmark&apos;s CVR and GLEIF&apos;s worldwide LEI index.
       </p>
     </>
