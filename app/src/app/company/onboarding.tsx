@@ -27,6 +27,7 @@ const REGISTRY_COUNTRIES: { code: number; label: string }[] = [
   { code: 203, label: "Czechia" },
   { code: 208, label: "Denmark" },
   { code: 826, label: "United Kingdom" },
+  { code: 616, label: "Poland" },
 ];
 
 export function Onboarding({ company, onChange }: { company: Company | null; onChange: () => Promise<void> }) {
@@ -97,7 +98,15 @@ function FindStep({ onPick }: { onPick: (r: RegistryRecord | "manual") => void }
     <>
       <Heading kicker="Step 1 of 4" title="Find your company." lede="Search the public business registers. We fill in what they know, so you only check it." />
       <div className="onb-search">
-        <input ref={input} id="companySearch" placeholder="Company name" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" spellCheck={false} />
+        <input
+          ref={input}
+          id="companySearch"
+          placeholder={country === 616 ? "10-digit KRS number (e.g. 0000028860)" : "Company name"}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+        />
         {loading && <span className="spinner" aria-label="Searching" />}
       </div>
       <div className="onb-chips" role="group" aria-label="Registry">
@@ -136,14 +145,20 @@ function FindStep({ onPick }: { onPick: (r: RegistryRecord | "manual") => void }
             </motion.button>
           ))}
         </AnimatePresence>
-        {results && !results.length && !loading && <div className="small">No match. Try the legal name, or pick the country.</div>}
+        {results && !results.length && !loading && (
+          <div className="small">
+            {country === 616
+              ? "No match. Poland's open KRS API looks up by 10-digit KRS number rather than company name (try 0000028860, or select Everywhere for GLEIF name matches)."
+              : "No match. Try the legal name, or pick the country."}
+          </div>
+        )}
       </div>
       <button type="button" className="btn btn-link onb-manual" onClick={() => onPick("manual")}>
         Not listed? Enter the details yourself →
       </button>
       <p className="small onb-sources">
         Searches France&apos;s Registre national des entreprises, Norway&apos;s Brønnøysund registers, Finland&apos;s PRH, Czechia&apos;s ARES,
-        Denmark&apos;s CVR and GLEIF&apos;s worldwide LEI index.
+        Denmark&apos;s CVR, Poland&apos;s KRS (by 10-digit KRS number) and GLEIF&apos;s worldwide LEI index.
       </p>
     </>
   );
