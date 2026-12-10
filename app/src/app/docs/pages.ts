@@ -21,6 +21,7 @@ export const DOCS: DocPage[] = [
   { slug: "companies", title: "Listing a company", statement: "Your profit, on the record.", blurb: "Ownership checks, a verifiable agreement and the raise terms.", group: "Companies" },
   { slug: "compliance", title: "Compliance controls", statement: "Every action leaves a reason.", blurb: "Per-raise freeze, clawback and an audit log anyone can read.", group: "Companies" },
   { slug: "governance", title: "Contracts and governance", statement: "No single key changes the rules.", blurb: "Five contracts, a 2-of-3 council and a timelock on every admin change.", group: "Protocol" },
+  { slug: "contracts", title: "Contract reference", statement: "Every method, event and error in one place.", blurb: "Generated directly from the five Soroban contract crates and testnet deployments.", group: "Protocol" },
 ];
 
 export const href = (p: DocPage) => (p.slug ? `/docs/${p.slug}` : "/docs");
