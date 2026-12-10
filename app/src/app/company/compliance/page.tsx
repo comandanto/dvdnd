@@ -126,14 +126,14 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
 
   return (
     <>
-      <div className="grid-cells" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", borderTop: "2px solid var(--line)" }}>
+      <div className="grid-cells" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))", borderTop: "2px solid var(--line)" }}>
         {[
           ["Exemption", EXEMPTION_LABEL[r.terms.exemption]],
           ["Holders", `${r.holders} of ${r.terms.max_holders}`],
           ["Lock-up", inLockup ? `until ${at(r.terms.lockup_until)}` : "ended"],
           ["Compliance account", isCompliance ? "You" : short(r.terms.compliance)],
         ].map(([k, v]) => (
-          <div key={k} style={{ padding: "14px 14px 14px 0" }}>
+          <div key={k} className="kpi-cell">
             <div className="label">{k}</div>
             <div style={{ fontWeight: 600, marginTop: 4 }}>{v}</div>
           </div>
@@ -161,7 +161,7 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
           <div className="empty">No holders yet. They appear once investors claim their tokens.</div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-stack">
               <thead>
                 <tr>
                   <th>Account</th>
@@ -174,14 +174,14 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
               <tbody>
                 {list.map((h) => (
                   <tr key={h.account}>
-                    <td>
-                      <a className="mono" href={`${NETWORK.explorer}/account/${h.account}`} target="_blank" rel="noreferrer">
+                    <td data-label="Account">
+                      <a className="mono action-link" href={`${NETWORK.explorer}/account/${h.account}`} target="_blank" rel="noreferrer">
                         {short(h.account)} ↗
                       </a>
                     </td>
-                    <td className="r num">{fmt(fromUnits(h.wallet), 2)}</td>
-                    <td className="r num">{fmt(fromUnits(h.locked), 2)}</td>
-                    <td>
+                    <td className="r num" data-label="In wallet">{fmt(fromUnits(h.wallet), 2)}</td>
+                    <td className="r num" data-label="In vault">{fmt(fromUnits(h.locked), 2)}</td>
+                    <td data-label="Status">
                       {h.authorized ? (
                         <span className="pill pill-green">Active</span>
                       ) : (
@@ -189,17 +189,19 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
                       )}
                     </td>
                     {isCompliance && (
-                      <td className="r" style={{ whiteSpace: "nowrap" }}>
-                        {h.authorized ? (
-                          <button className="btn btn-secondary btn-sm" onClick={() => setAction({ holder: h, kind: "freeze" })}>Freeze</button>
-                        ) : (
-                          <button className="btn btn-secondary btn-sm" disabled={inLockup} title={inLockup ? "Can't unfreeze during lock-up" : undefined} onClick={() => setAction({ holder: h, kind: "unfreeze" })}>
-                            Unfreeze
+                      <td className="r table-actions">
+                        <div className="table-action-row">
+                          {h.authorized ? (
+                            <button className="btn btn-secondary btn-sm" onClick={() => setAction({ holder: h, kind: "freeze" })}>Freeze</button>
+                          ) : (
+                            <button className="btn btn-secondary btn-sm" disabled={inLockup} title={inLockup ? "Can't unfreeze during lock-up" : undefined} onClick={() => setAction({ holder: h, kind: "unfreeze" })}>
+                              Unfreeze
+                            </button>
+                          )}
+                          <button className="btn btn-secondary btn-sm" disabled={h.wallet <= 0n} title={h.wallet <= 0n ? "Only tokens in the wallet can be clawed back" : undefined} onClick={() => setAction({ holder: h, kind: "clawback" })}>
+                            Claw back
                           </button>
-                        )}{" "}
-                        <button className="btn btn-secondary btn-sm" disabled={h.wallet <= 0n} title={h.wallet <= 0n ? "Only tokens in the wallet can be clawed back" : undefined} onClick={() => setAction({ holder: h, kind: "clawback" })}>
-                          Claw back
-                        </button>
+                        </div>
                       </td>
                     )}
                   </tr>
@@ -236,7 +238,7 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
           <div className="empty">No compliance actions on this raise.</div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-stack">
               <thead>
                 <tr>
                   <th>When</th>
@@ -249,14 +251,14 @@ function Console({ listing, me }: { listing: Listing; me: Signer }) {
               <tbody>
                 {log.map((e) => (
                   <tr key={e.hash}>
-                    <td className="num">{when(e.at)}</td>
-                    <td>
+                    <td className="num" data-label="When">{when(e.at)}</td>
+                    <td data-label="Action">
                       {ACTION_LABEL[e.action]} {e.holder && <span className="mono">{short(e.holder)}</span>}
                       {e.amount !== undefined && <> · {fmt(fromUnits(e.amount), 2)} tokens</>}
                     </td>
-                    <td>{e.reason ?? "—"}</td>
-                    <td className="mono">{short(e.by)}</td>
-                    <td><TxLink hash={e.hash} /></td>
+                    <td data-label="Reason">{e.reason ?? "—"}</td>
+                    <td className="mono" data-label="By">{short(e.by)}</td>
+                    <td data-label="Transaction"><TxLink hash={e.hash} /></td>
                   </tr>
                 ))}
               </tbody>

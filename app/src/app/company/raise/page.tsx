@@ -149,8 +149,8 @@ export default function RaiseSetup() {
           a share of what you raise.
         </p>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 32 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
           <Field id="targetYield" label="Target yield for investors" value={targetYield} onChange={(v) => { setTargetYield(v); setMaxOverride(null); }} suffix="%" hint="Sets the raise size: your yearly dividend pool divided by this yield." />
           <Field id="max" label="Maximum raise" value={String(max)} onChange={setMaxOverride} suffix="USDC" hint={`Suggested ${fmt(suggestedMax)} from ${fmt(pool)} USDC/yr of committed profit.`} />
           <Field id="minPct" label="Minimum, as share of maximum" value={minPct} onChange={setMinPct} suffix="%" />
@@ -215,7 +215,7 @@ export default function RaiseSetup() {
             </label>
           )}
         </div>
-        <div style={{ background: "var(--surface)", padding: 20, display: "flex", flexDirection: "column", gap: 12, alignSelf: "start" }}>
+        <div style={{ background: "var(--surface)", padding: 20, display: "flex", flexDirection: "column", gap: 12, alignSelf: "start", minWidth: 0 }}>
           <div className="label">Preview</div>
           {[
             ["Dividend pool / yr", `${fmt(pool, 2)} USDC`],
@@ -229,7 +229,7 @@ export default function RaiseSetup() {
             ["Raise closes", `in ${days} ${unit}, or when full`],
             ["Lock-up ends", `${lockup} ${unit} after the deadline`],
           ].map(([k, v]) => (
-            <div key={k} style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--hair)", paddingBottom: 8 }}>
+            <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--hair)", paddingBottom: 8 }}>
               <span className="muted">{k}</span>
               <span className="num">{v}</span>
             </div>

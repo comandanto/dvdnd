@@ -54,10 +54,11 @@ export default function RaisePage({ params }: { params: Promise<{ id: string }> 
         <div style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
           <Header l={l} />
           <KeyNumbers l={l} />
-          <div style={{ display: "flex", gap: 24, borderBottom: "1px solid var(--hair)" }} role="tablist">
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", borderBottom: "1px solid var(--hair)" }} role="tablist">
             {TABS.map((t) => (
               <button
                 key={t}
+                className="tab-btn"
                 role="tab"
                 aria-selected={t === tab}
                 onClick={() => setTab(t)}
@@ -65,7 +66,7 @@ export default function RaisePage({ params }: { params: Promise<{ id: string }> 
                   font: `${t === tab ? 600 : 400} 14px var(--font-sans)`,
                   background: "none",
                   border: 0,
-                  padding: "10px 0",
+                  padding: "10px 4px",
                   marginBottom: -1,
                   borderBottom: `2px solid ${t === tab ? "var(--accent)" : "transparent"}`,
                   color: t === tab ? "var(--text)" : "var(--muted)",
@@ -207,12 +208,12 @@ function Agreement({ l }: { l: Listing }) {
     ["Late payment", "Flagged publicly; the listing shows the delay."],
   ];
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr)", gap: 32 }}>
+    <div className="agreement-grid">
       <div>
         <h2 className="h2" style={{ marginBottom: 12 }}>
           Profit-share agreement, in plain words
         </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "140px 1fr", rowGap: 10, columnGap: 16 }}>
+        <div className="agreement-kv">
           {rows.map(([k, v]) => (
             <div key={k} style={{ display: "contents" }}>
               <span className="label" style={{ paddingTop: 2 }}>
@@ -339,9 +340,9 @@ function Terms({ l }: { l: Listing }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {rows.map(([k, v]) => (
-        <div key={k} className="small" style={{ display: "flex", justifyContent: "space-between", gap: 12, borderBottom: "1px solid var(--hair)", paddingBottom: 6 }}>
+        <div key={k} className="small" style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, borderBottom: "1px solid var(--hair)", paddingBottom: 6 }}>
           <span>{k}</span>
-          <span style={{ color: "var(--text)", textAlign: "right" }}>{v}</span>
+          <span style={{ color: "var(--text)", textAlign: "right", overflowWrap: "anywhere" }}>{v}</span>
         </div>
       ))}
     </div>

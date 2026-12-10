@@ -60,8 +60,8 @@ export default function PortfolioPage() {
       {!data && !error && <div className="skeleton" style={{ height: 120 }} />}
       {data && t && (
         <>
-          <div className="grid-cells" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", borderTop: "2px solid var(--line)" }}>
-            <div style={{ padding: "16px 16px 16px 0" }}>
+          <div className="grid-cells" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", borderTop: "2px solid var(--line)" }}>
+            <div className="kpi-cell">
               <div className="label">Total value</div>
               <div className="num" style={{ fontSize: 34, marginTop: 6 }}>
                 {fmt(t.tokensValue + t.escrow + t.claimable, 2)}
@@ -70,14 +70,14 @@ export default function PortfolioPage() {
                 {fmt(t.tokensValue, 2)} in tokens · {fmt(t.escrow, 2)} in escrow · {fmt(t.claimable, 2)} claimable
               </div>
             </div>
-            <div style={{ padding: 16 }}>
+            <div className="kpi-cell">
               <div className="label">Tokens locked</div>
               <div className="num" style={{ fontSize: 34, marginTop: 6 }}>
                 {fmt(t.locked)}
               </div>
               <div className="small">Earning dividends from real profit</div>
             </div>
-            <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="kpi-cell" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <div className="label">Claimable now</div>
               <div className="num green" style={{ fontSize: 34 }}>
                 {fmt(t.claimable, 2)} <span className="muted" style={{ fontSize: 14 }}>USDC</span>
@@ -115,7 +115,7 @@ export default function PortfolioPage() {
             </div>
             {data.holdings.length ? (
               <div className="table-wrap">
-                <table className="table">
+                <table className="table table-stack">
                   <thead>
                     <tr>
                       <th>Company</th>
@@ -132,8 +132,8 @@ export default function PortfolioPage() {
                       const total = h.wallet + h.locked + h.pending;
                       return (
                         <tr key={h.listing.raise.id}>
-                          <td>
-                            <Link href={`/raise/${h.listing.raise.id}`} style={{ display: "flex", gap: 10, alignItems: "center", color: "inherit", textDecoration: "none" }}>
+                          <td data-label="Company">
+                            <Link href={`/raise/${h.listing.raise.id}`} className="action-link" style={{ display: "flex", gap: 10, alignItems: "center", color: "inherit", textDecoration: "none" }}>
                               <span className="logo-tile" style={{ width: 32, height: 32, fontSize: 11 }}>
                                 {initials(h.listing.company.name)}
                               </span>
@@ -143,9 +143,9 @@ export default function PortfolioPage() {
                               </span>
                             </Link>
                           </td>
-                          <td className="r num">{fmt(total)}</td>
-                          <td>
-                            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <td className="r num" data-label="Tokens">{fmt(total)}</td>
+                          <td data-label="Lock status">
+                            <div className="pill-row">
                               {h.locked > 0 && (
                                 <span className="pill pill-amber">
                                   <Lock size={11} />
@@ -160,33 +160,35 @@ export default function PortfolioPage() {
                               )}
                             </div>
                           </td>
-                          <td className="r num">{fmt(total * price, 2)}</td>
-                          <td className="r num green">{(targetYield(h.listing) * 100).toFixed(1)}%</td>
-                          <td className="r" style={{ whiteSpace: "nowrap" }}>
-                            {!lockedUp(h.listing.raise) && !h.frozen && (
-                              <Link href={`/trade/${h.listing.raise.id}`} className="btn btn-secondary btn-sm">
-                                Trade
-                              </Link>
-                            )}{" "}
-                            {h.frozen && !lockedUp(h.listing.raise) && (
-                              <button
-                                className="btn btn-primary btn-sm"
-                                disabled={busy !== null}
-                                onClick={() => act(`release-${h.listing.raise.id}`, "Lock-up released", () => offering.release(investor!, h.listing.raise.id), "offering")}
-                              >
-                                {busy === `release-${h.listing.raise.id}` ? "Releasing…" : "Release lock-up"}
-                              </button>
-                            )}
-                            {h.wallet - h.inOrders > 0 && !h.frozen && (
-                              <button className="btn btn-primary btn-sm" onClick={() => setModal({ h, mode: "lock" })}>
-                                Lock {fmt(h.wallet - h.inOrders)}
-                              </button>
-                            )}{" "}
-                            {h.locked + h.pending > 0 && !h.frozen && (
-                              <button className="btn btn-secondary btn-sm" onClick={() => setModal({ h, mode: "unlock" })}>
-                                Unlock
-                              </button>
-                            )}
+                          <td className="r num" data-label="Value">{fmt(total * price, 2)}</td>
+                          <td className="r num green" data-label="Target yield">{(targetYield(h.listing) * 100).toFixed(1)}%</td>
+                          <td className="r table-actions">
+                            <div className="table-action-row">
+                              {!lockedUp(h.listing.raise) && !h.frozen && (
+                                <Link href={`/trade/${h.listing.raise.id}`} className="btn btn-secondary btn-sm">
+                                  Trade
+                                </Link>
+                              )}
+                              {h.frozen && !lockedUp(h.listing.raise) && (
+                                <button
+                                  className="btn btn-primary btn-sm"
+                                  disabled={busy !== null}
+                                  onClick={() => act(`release-${h.listing.raise.id}`, "Lock-up released", () => offering.release(investor!, h.listing.raise.id), "offering")}
+                                >
+                                  {busy === `release-${h.listing.raise.id}` ? "Releasing…" : "Release lock-up"}
+                                </button>
+                              )}
+                              {h.wallet - h.inOrders > 0 && !h.frozen && (
+                                <button className="btn btn-primary btn-sm" onClick={() => setModal({ h, mode: "lock" })}>
+                                  Lock {fmt(h.wallet - h.inOrders)}
+                                </button>
+                              )}
+                              {h.locked + h.pending > 0 && !h.frozen && (
+                                <button className="btn btn-secondary btn-sm" onClick={() => setModal({ h, mode: "unlock" })}>
+                                  Unlock
+                                </button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );
@@ -209,7 +211,7 @@ export default function PortfolioPage() {
             <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <h2 className="h2">In escrow</h2>
               <div className="table-wrap">
-                <table className="table">
+                <table className="table table-stack">
                   <thead>
                     <tr>
                       <th>Raise</th>
@@ -225,43 +227,45 @@ export default function PortfolioPage() {
                       const tokens = amount / fromUnits(l.raise.price);
                       return (
                         <tr key={l.raise.id}>
-                          <td>
-                            <Link href={`/raise/${l.raise.id}`} style={{ color: "inherit" }}>
+                          <td data-label="Raise">
+                            <Link href={`/raise/${l.raise.id}`} className="action-link" style={{ color: "inherit", display: "block" }}>
                               <div style={{ fontWeight: 600 }}>{l.company.name}</div>
+                              <div className="small">{fmt(tokens)} tokens on success</div>
                             </Link>
-                            <div className="small">{fmt(tokens)} tokens on success</div>
                           </td>
-                          <td className="r num">{fmt(amount, 2)}</td>
-                          <td>
+                          <td className="r num" data-label="Amount">{fmt(amount, 2)}</td>
+                          <td data-label="Status">
                             <StatusPill status={st === "Trading" ? "Funded" : st} />
                           </td>
-                          <td className="num">
+                          <td className="num" data-label="Deadline">
                             {new Date(Number(l.raise.deadline) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                           </td>
-                          <td className="r" style={{ whiteSpace: "nowrap" }}>
-                            {l.raise.state === RaiseState.Succeeded && (
-                              <button
-                                className="btn btn-green btn-sm"
-                                disabled={busy !== null}
-                                onClick={() => act(`claim-${l.raise.id}`, `${fmt(tokens)} ${l.company.name} tokens claimed`, () => offering.claimTokens(investor!, l.raise.id), "offering")}
-                              >
-                                {busy === `claim-${l.raise.id}` ? "Claiming…" : `Claim ${fmt(tokens)} tokens${lockedUp(l.raise) ? " into the vault" : ""}`}
-                              </button>
-                            )}
-                            {l.raise.state === RaiseState.Failed && (
-                              <button
-                                className="btn btn-primary btn-sm"
-                                disabled={busy !== null}
-                                onClick={() => act(`refund-${l.raise.id}`, `${fmt(amount, 2)} USDC refunded`, () => offering.refund(investor!, l.raise.id), "offering")}
-                              >
-                                {busy === `refund-${l.raise.id}` ? "Refunding…" : "Claim refund"}
-                              </button>
-                            )}
-                            {l.raise.state === RaiseState.Open && (
-                              <Link href={`/raise/${l.raise.id}`} className="btn btn-secondary btn-sm">
-                                View raise
-                              </Link>
-                            )}
+                          <td className="r table-actions">
+                            <div className="table-action-row">
+                              {l.raise.state === RaiseState.Succeeded && (
+                                <button
+                                  className="btn btn-green btn-sm"
+                                  disabled={busy !== null}
+                                  onClick={() => act(`claim-${l.raise.id}`, `${fmt(tokens)} ${l.company.name} tokens claimed`, () => offering.claimTokens(investor!, l.raise.id), "offering")}
+                                >
+                                  {busy === `claim-${l.raise.id}` ? "Claiming…" : `Claim ${fmt(tokens)} tokens${lockedUp(l.raise) ? " into the vault" : ""}`}
+                                </button>
+                              )}
+                              {l.raise.state === RaiseState.Failed && (
+                                <button
+                                  className="btn btn-primary btn-sm"
+                                  disabled={busy !== null}
+                                  onClick={() => act(`refund-${l.raise.id}`, `${fmt(amount, 2)} USDC refunded`, () => offering.refund(investor!, l.raise.id), "offering")}
+                                >
+                                  {busy === `refund-${l.raise.id}` ? "Refunding…" : "Claim refund"}
+                                </button>
+                              )}
+                              {l.raise.state === RaiseState.Open && (
+                                <Link href={`/raise/${l.raise.id}`} className="btn btn-secondary btn-sm">
+                                  View raise
+                                </Link>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       );

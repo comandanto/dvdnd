@@ -75,8 +75,8 @@ function Dashboard({ company }: { company: Company }) {
 
   return (
     <main className="page">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-        <div>
+      <div className="company-head">
+        <div style={{ minWidth: 0 }}>
           <div className="label">Company dashboard</div>
           <h1 className="h1" style={{ marginTop: 6 }}>
             {company.name}
@@ -85,7 +85,7 @@ function Dashboard({ company }: { company: Company }) {
             {countryName(company.country)} · {profile.sector} · commits {company.payout_bps / 100}% of net profit
           </div>
         </div>
-        <div style={{ textAlign: "right" }}>
+        <div className="company-balance">
           <div className="label">Company balance</div>
           <div className="num" style={{ fontSize: 22 }}>
             {fmt(balances.company?.usdc ?? 0, 2)} <span className="muted" style={{ fontSize: 12 }}>USDC</span>
@@ -104,8 +104,8 @@ function Dashboard({ company }: { company: Company }) {
         </div>
       )}
       {listing && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24 }}>
-          <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))", gap: 24 }}>
+          <section style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <h2 className="h2">Raise</h2>
               <StatusPill status={displayStatus(listing.raise)} />
@@ -151,7 +151,7 @@ function Dashboard({ company }: { company: Company }) {
               </Toast>
             )}
             {error && <Toast kind="error" title="That didn't go through">{error}</Toast>}
-            <Link href={`/raise/${listing.raise.id}`} className="small">
+            <Link href={`/raise/${listing.raise.id}`} className="small action-link" style={{ alignSelf: "flex-start" }}>
               View public listing ↗
             </Link>
           </section>
@@ -165,12 +165,12 @@ function Dashboard({ company }: { company: Company }) {
 function DividendSummary({ token, yearly }: { token: string; yearly: number }) {
   const { data: p } = useAsync(() => pool(token), [token]);
   return (
-    <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+    <section style={{ display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
       <h2 className="h2">Dividends</h2>
       {!p ? (
         <div className="skeleton" style={{ height: 100 }} />
       ) : (
-        <div className="grid-cells" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        <div className="grid-cells dividend-grid">
           <div style={{ padding: 14 }}>
             <div className="label">Paid to date</div>
             <div className="num green" style={{ fontSize: 22 }}>

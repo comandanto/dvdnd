@@ -928,6 +928,7 @@ p {
 }
 .grid-cells > * {
   background: var(--bg);
+  min-width: 0;
 }
 
 /* ── nav ──────────────────────────────────────────────────────────── */
@@ -947,6 +948,7 @@ p {
 .nav-brand {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 10px;
   color: var(--text);
   text-decoration: none;
@@ -1232,7 +1234,10 @@ p {
   text-align: right;
 }
 .table-wrap {
+  min-width: 0;
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ── feedback ─────────────────────────────────────────────────────── */
@@ -1312,7 +1317,13 @@ p {
 
 @media (max-width: 720px) {
   .nav {
-    gap: 16px;
+    gap: 10px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .nav-right {
+    gap: 8px;
+    min-width: 0;
   }
   .nav-links {
     display: none;
@@ -1321,12 +1332,162 @@ p {
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
+  .btn,
+  .btn-sm {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .seg {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .seg button {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 14px;
+  }
+  .onb-chips button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  .avatar,
+  .demo-trigger,
+  .tab-btn,
+  .action-link,
+  .site-footer a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .avatar {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+  .site-footer nav {
+    gap: 4px 14px;
+  }
+  .company-balance {
+    text-align: left !important;
+  }
+  .agreement-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+  }
   .backdrop {
     place-items: end stretch;
     padding: 0;
   }
   .modal {
     width: 100%;
+  }
+}
+
+.company-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.company-balance {
+  text-align: right;
+}
+.dividend-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.kpi-cell {
+  padding: 16px;
+}
+.table-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.agreement-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.agreement-kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  row-gap: 10px;
+  column-gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .table.table-stack thead {
+    display: none;
+  }
+  .table.table-stack,
+  .table.table-stack tbody,
+  .table.table-stack tr,
+  .table.table-stack td {
+    display: block;
+    width: 100%;
+  }
+  .table.table-stack tr {
+    border-bottom: 2px solid var(--line);
+    padding-block: 8px;
+  }
+  .table.table-stack td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--hair);
+    text-align: right;
+  }
+  .table.table-stack td:last-child {
+    border-bottom: 0;
+  }
+  .table.table-stack td[data-label]::before {
+    content: attr(data-label);
+    font: 600 11px var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    flex: 0 0 auto;
+  }
+  .table.table-stack td.table-actions {
+    justify-content: flex-start;
+    text-align: left;
+    white-space: normal !important;
+  }
+  .table.table-stack .table-action-row {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .table.table-stack .pill-row {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-brand-sub {
+    display: none;
+  }
+  .dividend-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agreement-kv {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .agreement-kv .label {
+    margin-top: 8px;
   }
 }
 
