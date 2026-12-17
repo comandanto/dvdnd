@@ -110,7 +110,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "company.owner.require_auth",
-        "doc": "The owner signs the profit-share agreement. Binding terms live in the PDF; its hash and the headline numbers are recorded here."
+        "doc": "The owner signs the profit-share agreement. Binding terms live in the PDF;\\nits hash and the headline numbers are recorded here."
       },
       {
         "name": "suspend",
@@ -191,26 +191,10 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "Option<Address>",
         "auth": "None",
-        "doc": "Owner address if the company may raise (verified and agreement signed). Consumed by the offering contract."
+        "doc": "Owner address if the company may raise (verified and agreement signed).\\nConsumed by the offering contract."
       }
     ],
     "events": [
-      {
-        "name": "CompanyRegistered",
-        "doc": "",
-        "fields": [
-          {
-            "name": "id",
-            "type": "u32",
-            "topic": true
-          },
-          {
-            "name": "owner",
-            "type": "Address",
-            "topic": false
-          }
-        ]
-      },
       {
         "name": "RoleChanged",
         "doc": "",
@@ -223,33 +207,6 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           {
             "name": "account",
             "type": "Address",
-            "topic": false
-          }
-        ]
-      },
-      {
-        "name": "CompanySuspended",
-        "doc": "",
-        "fields": [
-          {
-            "name": "id",
-            "type": "u32",
-            "topic": true
-          }
-        ]
-      },
-      {
-        "name": "CompanyVerified",
-        "doc": "",
-        "fields": [
-          {
-            "name": "id",
-            "type": "u32",
-            "topic": true
-          },
-          {
-            "name": "kyb_hash",
-            "type": "BytesN<32>",
             "topic": false
           }
         ]
@@ -276,6 +233,49 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           {
             "name": "period_secs",
             "type": "u64",
+            "topic": false
+          }
+        ]
+      },
+      {
+        "name": "CompanyVerified",
+        "doc": "",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u32",
+            "topic": true
+          },
+          {
+            "name": "kyb_hash",
+            "type": "BytesN<32>",
+            "topic": false
+          }
+        ]
+      },
+      {
+        "name": "CompanySuspended",
+        "doc": "",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u32",
+            "topic": true
+          }
+        ]
+      },
+      {
+        "name": "CompanyRegistered",
+        "doc": "",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u32",
+            "topic": true
+          },
+          {
+            "name": "owner",
+            "type": "Address",
             "topic": false
           }
         ]
@@ -362,7 +362,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         "args": [
           {
             "name": "leaf",
-            "type": "U256"
+            "type": "u256"
           }
         ],
         "returnType": "u32",
@@ -384,7 +384,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
       {
         "name": "root",
         "args": [],
-        "returnType": "U256",
+        "returnType": "u256",
         "auth": "None",
         "doc": ""
       },
@@ -400,7 +400,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         "args": [
           {
             "name": "root",
-            "type": "U256"
+            "type": "u256"
           }
         ],
         "returnType": "bool",
@@ -412,7 +412,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         "args": [
           {
             "name": "nullifier",
-            "type": "U256"
+            "type": "u256"
           }
         ],
         "returnType": "bool",
@@ -451,7 +451,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
             "type": "Address"
           }
         ],
-        "returnType": "U256",
+        "returnType": "u256",
         "auth": "None",
         "doc": "The Poseidon hash binding a proof to `investor` (see `address_hash`)."
       },
@@ -468,7 +468,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           },
           {
             "name": "root",
-            "type": "U256"
+            "type": "u256"
           },
           {
             "name": "now",
@@ -476,37 +476,27 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           },
           {
             "name": "nullifier",
-            "type": "U256"
+            "type": "u256"
           },
           {
             "name": "scope",
-            "type": "U256"
+            "type": "u256"
           }
         ],
         "returnType": "u64",
         "auth": "investor.require_auth",
-        "doc": "Verify a residence proof and register `investor` as eligible. Returns the eligible-until timestamp (`now + ELIGIBILITY_PERIOD`)."
+        "doc": "Verify a residence proof and register `investor` as eligible.\\nReturns the eligible-until timestamp (`now + ELIGIBILITY_PERIOD`)."
       }
     ],
     "events": [
       {
-        "name": "CredentialAdded",
+        "name": "Revoked",
         "doc": "",
         "fields": [
           {
-            "name": "index",
-            "type": "u32",
+            "name": "investor",
+            "type": "Address",
             "topic": true
-          },
-          {
-            "name": "leaf",
-            "type": "U256",
-            "topic": false
-          },
-          {
-            "name": "root",
-            "type": "U256",
-            "topic": false
           }
         ]
       },
@@ -521,7 +511,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           },
           {
             "name": "nullifier",
-            "type": "U256",
+            "type": "u256",
             "topic": false
           },
           {
@@ -532,13 +522,23 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "Revoked",
+        "name": "CredentialAdded",
         "doc": "",
         "fields": [
           {
-            "name": "investor",
-            "type": "Address",
+            "name": "index",
+            "type": "u32",
             "topic": true
+          },
+          {
+            "name": "leaf",
+            "type": "u256",
+            "topic": false
+          },
+          {
+            "name": "root",
+            "type": "u256",
+            "topic": false
           }
         ]
       }
@@ -667,7 +667,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "u32",
         "auth": "company.require_auth",
-        "doc": "The company opens a raise and pays the flat listing fee. The share token's SAC admin must already be this contract."
+        "doc": "The company opens a raise and pays the flat listing fee. The share\\ntoken's SAC admin must already be this contract."
       },
       {
         "name": "self_certify",
@@ -687,7 +687,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "investor.require_auth",
-        "doc": "An investor records their own accreditation statement for 506(c) raises: `statement` is the sha256 of the text they agreed to, `entity` whether they invest for a legal entity. Without a verifier's attestation, it only counts with $200,000 or more invested ($1,000,000 for an entity)."
+        "doc": "An investor records their own accreditation statement for 506(c)\\nraises: `statement` is the sha256 of the text they agreed to, `entity`\\nwhether they invest for a legal entity. Without a verifier's\\nattestation, it only counts with $200,000 or more invested ($1,000,000\\nfor an entity)."
       },
       {
         "name": "attest_accredited",
@@ -739,7 +739,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "RaiseState",
         "auth": "None",
-        "doc": "Anyone can close a raise once it is full or past its deadline. Success pays the company everything raised; failure enables refunds."
+        "doc": "Anyone can close a raise once it is full or past its deadline.\\nSuccess pays the company everything raised; failure enables refunds."
       },
       {
         "name": "claim_tokens",
@@ -755,7 +755,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "i128",
         "auth": "investor.require_auth",
-        "doc": "After a successful raise, the investor receives their share tokens. This is the only place share tokens are ever minted. During lock-up they go straight into the dividend vault (earning from the next period) and the investor's wallet is frozen until `release`."
+        "doc": "After a successful raise, the investor receives their share tokens.\\nThis is the only place share tokens are ever minted. During lock-up\\nthey go straight into the dividend vault (earning from the next period)\\nand the investor's wallet is frozen until `release`."
       },
       {
         "name": "release",
@@ -771,7 +771,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "None",
-        "doc": "After lock-up, a primary investor's lock-up freeze is lifted so they can unlock and trade with other eligible holders. Anyone can call it."
+        "doc": "After lock-up, a primary investor's lock-up freeze is lifted so they\\ncan unlock and trade with other eligible holders. Anyone can call it."
       },
       {
         "name": "refund",
@@ -803,7 +803,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "holder.require_auth",
-        "doc": "After lock-up, lets an investor eligible for the raise's exemption hold the token so they can buy it on the secondary market, within the holder cap."
+        "doc": "After lock-up, lets an investor eligible for the raise's exemption hold\\nthe token so they can buy it on the secondary market, within the\\nholder cap."
       },
       {
         "name": "freeze_holder",
@@ -823,7 +823,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "raise.terms.compliance.require_auth",
-        "doc": "The raise's compliance account freezes a holder (e.g. they moved to the US, or a court order). The balance stays; transfers stop."
+        "doc": "The raise's compliance account freezes a holder (e.g. they moved to\\nthe US, or a court order). The balance stays; transfers stop."
       },
       {
         "name": "unfreeze_holder",
@@ -867,7 +867,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "raise.terms.compliance.require_auth",
-        "doc": "The raise's compliance account claws back (burns) tokens from a holder's wallet, for a court order, fraud, or a lost-key reissue. Tokens locked in the vault must be unlocked first."
+        "doc": "The raise's compliance account claws back (burns) tokens from a\\nholder's wallet, for a court order, fraud, or a lost-key reissue.\\nTokens locked in the vault must be unlocked first."
       },
       {
         "name": "set_raise_compliance",
@@ -986,6 +986,74 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
     ],
     "events": [
       {
+        "name": "Invested",
+        "doc": "",
+        "fields": [
+          {
+            "name": "raise_id",
+            "type": "u32",
+            "topic": true
+          },
+          {
+            "name": "investor",
+            "type": "Address",
+            "topic": true
+          },
+          {
+            "name": "amount",
+            "type": "i128",
+            "topic": false
+          },
+          {
+            "name": "raised",
+            "type": "i128",
+            "topic": false
+          }
+        ]
+      },
+      {
+        "name": "Refunded",
+        "doc": "",
+        "fields": [
+          {
+            "name": "raise_id",
+            "type": "u32",
+            "topic": true
+          },
+          {
+            "name": "investor",
+            "type": "Address",
+            "topic": true
+          },
+          {
+            "name": "amount",
+            "type": "i128",
+            "topic": false
+          }
+        ]
+      },
+      {
+        "name": "RaiseClosed",
+        "doc": "",
+        "fields": [
+          {
+            "name": "raise_id",
+            "type": "u32",
+            "topic": true
+          },
+          {
+            "name": "succeeded",
+            "type": "bool",
+            "topic": false
+          },
+          {
+            "name": "raised",
+            "type": "i128",
+            "topic": false
+          }
+        ]
+      },
+      {
         "name": "RaiseOpened",
         "doc": "",
         "fields": [
@@ -1037,48 +1105,22 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "Invested",
+        "name": "RoleChanged",
         "doc": "",
         "fields": [
           {
-            "name": "raise_id",
-            "type": "u32",
+            "name": "role",
+            "type": "Symbol",
             "topic": true
           },
           {
-            "name": "investor",
+            "name": "account",
             "type": "Address",
-            "topic": true
-          },
-          {
-            "name": "amount",
-            "type": "i128",
             "topic": false
           },
-          {
-            "name": "raised",
-            "type": "i128",
-            "topic": false
-          }
-        ]
-      },
-      {
-        "name": "RaiseClosed",
-        "doc": "",
-        "fields": [
           {
             "name": "raise_id",
             "type": "u32",
-            "topic": true
-          },
-          {
-            "name": "succeeded",
-            "type": "bool",
-            "topic": false
-          },
-          {
-            "name": "raised",
-            "type": "i128",
             "topic": false
           }
         ]
@@ -1110,27 +1152,6 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "Refunded",
-        "doc": "",
-        "fields": [
-          {
-            "name": "raise_id",
-            "type": "u32",
-            "topic": true
-          },
-          {
-            "name": "investor",
-            "type": "Address",
-            "topic": true
-          },
-          {
-            "name": "amount",
-            "type": "i128",
-            "topic": false
-          }
-        ]
-      },
-      {
         "name": "ComplianceAction",
         "doc": "",
         "fields": [
@@ -1157,27 +1178,6 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
           {
             "name": "reason",
             "type": "String",
-            "topic": false
-          }
-        ]
-      },
-      {
-        "name": "RoleChanged",
-        "doc": "",
-        "fields": [
-          {
-            "name": "role",
-            "type": "Symbol",
-            "topic": true
-          },
-          {
-            "name": "account",
-            "type": "Address",
-            "topic": false
-          },
-          {
-            "name": "raise_id",
-            "type": "u32",
             "topic": false
           }
         ]
@@ -1354,7 +1354,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "holder.require_auth",
-        "doc": "Unlock share tokens at any time. Pending tokens are returned first. Active tokens unlocked now earn nothing for the current period."
+        "doc": "Unlock share tokens at any time. Pending tokens are returned first.\\nActive tokens unlocked now earn nothing for the current period."
       },
       {
         "name": "start_period",
@@ -1366,7 +1366,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "u32",
         "auth": "None",
-        "doc": "Starts the first earning period when nothing is earning yet (for example right after a raise, once holders have locked). Pending tokens become active. Once anything is active, periods advance only through `distribute`, so no one can be diluted by an early period change."
+        "doc": "Starts the first earning period when nothing is earning yet (for\\nexample right after a raise, once holders have locked). Pending tokens\\nbecome active. Once anything is active, periods advance only through\\n`distribute`, so no one can be diluted by an early period change."
       },
       {
         "name": "distribute",
@@ -1386,7 +1386,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ],
         "returnType": "()",
         "auth": "from.require_auth",
-        "doc": "The company pays a dividend for the period that just ended. It is shared pro-rata by tokens locked for that whole period, and a new period begins."
+        "doc": "The company pays a dividend for the period that just ended. It is\\nshared pro-rata by tokens locked for that whole period, and a new\\nperiod begins."
       },
       {
         "name": "claim",
@@ -1461,7 +1461,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "Unlocked",
+        "name": "Claimed",
         "doc": "",
         "fields": [
           {
@@ -1482,7 +1482,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "PeriodStarted",
+        "name": "Unlocked",
         "doc": "",
         "fields": [
           {
@@ -1491,12 +1491,12 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
             "topic": true
           },
           {
-            "name": "period",
-            "type": "u32",
-            "topic": false
+            "name": "holder",
+            "type": "Address",
+            "topic": true
           },
           {
-            "name": "eligible_tokens",
+            "name": "amount",
             "type": "i128",
             "topic": false
           }
@@ -1534,7 +1534,7 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
         ]
       },
       {
-        "name": "Claimed",
+        "name": "PeriodStarted",
         "doc": "",
         "fields": [
           {
@@ -1543,12 +1543,12 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
             "topic": true
           },
           {
-            "name": "holder",
-            "type": "Address",
-            "topic": true
+            "name": "period",
+            "type": "u32",
+            "topic": false
           },
           {
-            "name": "amount",
+            "name": "eligible_tokens",
             "type": "i128",
             "topic": false
           }
@@ -1673,6 +1673,28 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
     ],
     "events": [
       {
+        "name": "Executed",
+        "doc": "",
+        "fields": [
+          {
+            "name": "id",
+            "type": "BytesN<32>",
+            "topic": true
+          }
+        ]
+      },
+      {
+        "name": "Cancelled",
+        "doc": "",
+        "fields": [
+          {
+            "name": "id",
+            "type": "BytesN<32>",
+            "topic": true
+          }
+        ]
+      },
+      {
         "name": "Scheduled",
         "doc": "",
         "fields": [
@@ -1695,28 +1717,6 @@ export const CONTRACT_REFERENCE: ContractReferenceEntry[] = [
             "name": "eta",
             "type": "u64",
             "topic": false
-          }
-        ]
-      },
-      {
-        "name": "Executed",
-        "doc": "",
-        "fields": [
-          {
-            "name": "id",
-            "type": "BytesN<32>",
-            "topic": true
-          }
-        ]
-      },
-      {
-        "name": "Cancelled",
-        "doc": "",
-        "fields": [
-          {
-            "name": "id",
-            "type": "BytesN<32>",
-            "topic": true
           }
         ]
       }

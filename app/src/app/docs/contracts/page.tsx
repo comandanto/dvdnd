@@ -134,14 +134,16 @@ export default function ContractReferencePage() {
     <>
       <DocHeader slug="contracts" />
 
-      <Callout title="Generated from Rust sources">
-        This reference is generated from the Soroban contract crates under{" "}
-        <code>contracts/contracts/</code> with testnet IDs read from{" "}
+      <Callout title="Generated from compiled Wasm + Rust auth">
+        Functions, arguments, return types, events, and errors are generated
+        from the compiled Soroban <code>.wasm</code> interfaces (
+        <code>node scripts/generate-contract-docs.mjs --from-wasm</code>) so
+        the reference cannot drift from deployed artifacts. Auth requirements
+        are not stored in the Soroban wasm spec, so they and the crate
+        summaries are read from the Rust sources under{" "}
+        <code>contracts/contracts/</code>, with testnet IDs read from{" "}
         <code>app/src/lib/config.ts</code> and{" "}
-        <code>app/src/app/docs/governance/page.tsx</code>. Run{" "}
-        <code>node scripts/generate-contract-docs.mjs</code> (or pass{" "}
-        <code>--from-wasm</code> with compiled artifacts and the{" "}
-        <code>stellar</code> CLI) to refresh it.
+        <code>app/src/app/docs/governance/page.tsx</code>.
       </Callout>
 
       <nav

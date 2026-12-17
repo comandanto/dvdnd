@@ -1,15 +1,16 @@
-#!/usr/bin/env node
 /**
  * Generate contract reference data from the five Soroban contracts.
  *
  * By default it parses the contract Rust sources under `contracts/contracts/<name>/src/`
  * and reads testnet contract IDs from `app/src/lib/config.ts` (and `timelock` from
  * `app/src/app/docs/governance/page.tsx`) so docs stay in sync without requiring a wasm build.
- * Passing `--from-wasm` inspects compiled `.wasm` interfaces with the `stellar` CLI.
+ * Passing `--from-wasm` inspects the compiled `.wasm` `contractspecv0` section
+ * (functions, arguments, return types, events, and errors) via `@stellar/stellar-sdk`
+ * and merges `auth` requirements from the Rust sources (since auth is not in the wasm spec).
  */
 
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -213,7 +214,7 @@ function extractFunctions(src) {
   return functions;
 }
 
-function findWasmPath(rootDir, name) {
+export function findWasmPath(rootDir, name) {
   const candidates = [
     path.join(rootDir, "contracts", "target", "wasm32v1-none", "release", `${name}.wasm`),
     path.join(rootDir, "contracts", "target", "wasm32-unknown-unknown", "release", `${name}.wasm`),
@@ -221,19 +222,113 @@ function findWasmPath(rootDir, name) {
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
-function inspectWasmInterface(rootDir, name) {
+function loadStellarContractSdk(rootDir) {
+  const appPkg = path.join(rootDir, "app", "package.json");
+  const req = createRequire(fs.existsSync(appPkg) ? appPkg : import.meta.url);
+  return req("@stellar/stellar-sdk").contract;
+}
+
+function formatWasmSpecType(raw) {
+  const t = raw && typeof raw.toJSON === "function" ? raw.toJSON() : raw;
+  if (!t) return "()";
+  if (typeof t === "string") {
+    const primitives = {
+      void: "()",
+      timepoint: "Timepoint",
+      duration: "Duration",
+      bytes: "Bytes",
+      string: "String",
+      symbol: "Symbol",
+      address: "Address",
+      muxed_address: "MuxedAddress",
+      muxedAddress: "MuxedAddress",
+      val: "Val",
+    };
+    return primitives[t] ?? t;
+  }
+  if (t.bytes_n) return `BytesN<${t.bytes_n.n}>`;
+  if (t.bytesN) return `BytesN<${t.bytesN.n}>`;
+  if (t.option) return `Option<${formatWasmSpecType(t.option.value_type ?? t.option.valueType)}>`;
+  if (t.vec) return `Vec<${formatWasmSpecType(t.vec.element_type ?? t.vec.elementType)}>`;
+  if (t.map) {
+    return `Map<${formatWasmSpecType(t.map.key_type ?? t.map.keyType)}, ${formatWasmSpecType(t.map.value_type ?? t.map.valueType)}>`;
+  }
+  if (t.tuple) {
+    const vals = t.tuple.value_types ?? t.tuple.valueTypes ?? [];
+    return `(${vals.map(formatWasmSpecType).join(", ")})`;
+  }
+  if (t.result) {
+    return `Result<${formatWasmSpecType(t.result.ok_type ?? t.result.okType)}, ${formatWasmSpecType(t.result.error_type ?? t.result.errorType)}>`;
+  }
+  if (t.udt) return String(t.udt.name);
+  return JSON.stringify(t);
+}
+
+export async function inspectWasmInterface(rootDir, name) {
   const wasmPath = findWasmPath(rootDir, name);
   if (!wasmPath) {
     throw new Error(`Missing compiled wasm for ${name}. Run stellar contract build inside contracts/ first.`);
   }
-  return execFileSync("stellar", ["contract", "info", "interface", "--wasm", wasmPath], {
-    encoding: "utf8",
+  const contract = loadStellarContractSdk(rootDir);
+  const wasmBytes = fs.readFileSync(wasmPath);
+  const spec = await contract.Spec.fromWasm(wasmBytes);
+
+  const functions = spec.funcs().map((fn) => {
+    const json = typeof fn.toJSON === "function" ? fn.toJSON() : fn;
+    const inputs = json.inputs ?? fn.inputs ?? [];
+    const outputs = json.outputs ?? fn.outputs ?? [];
+    const returnType =
+      outputs.length === 0
+        ? "()"
+        : outputs.length === 1
+          ? formatWasmSpecType(outputs[0])
+          : `(${outputs.map(formatWasmSpecType).join(", ")})`;
+
+    return {
+      name: String(json.name ?? fn.name),
+      args: inputs.map((input) => ({
+        name: String(input.name),
+        type: formatWasmSpecType(input.type),
+      })),
+      returnType,
+      doc: String(json.doc ?? fn.doc ?? "").trim(),
+    };
   });
+
+  const events = spec.events().map((ev) => {
+    const json = typeof ev.toJSON === "function" ? ev.toJSON() : ev;
+    const params = json.params ?? ev.params ?? [];
+    return {
+      name: String(json.name ?? ev.name),
+      doc: String(json.doc ?? ev.doc ?? "").trim(),
+      fields: params.map((p) => ({
+        name: String(p.name),
+        type: formatWasmSpecType(p.type),
+        topic: String(p.location) === "topic_list",
+      })),
+    };
+  });
+
+  const errors = spec
+    .errorCases()
+    .map((err) => {
+      const json = typeof err.toJSON === "function" ? err.toJSON() : err;
+      return {
+        name: String(json.name ?? err.name),
+        code: Number(json.value ?? err.value),
+        doc: String(json.doc ?? err.doc ?? "").trim(),
+      };
+    })
+    .sort((a, b) => a.code - b.code);
+
+  return { functions, events, errors };
 }
 
-export function buildContractReference(rootDir = repoRoot, options = {}) {
+export async function buildContractReference(rootDir = repoRoot, options = {}) {
   const testnetIds = loadTestnetContractIds(rootDir);
-  return CONTRACT_NAMES.map((meta) => {
+  const entries = [];
+
+  for (const meta of CONTRACT_NAMES) {
     const srcDir = path.join(rootDir, "contracts", "contracts", meta.name, "src");
     const rsFiles = fs
       .readdirSync(srcDir)
@@ -243,25 +338,68 @@ export function buildContractReference(rootDir = repoRoot, options = {}) {
       .map((f) => fs.readFileSync(path.join(srcDir, f), "utf8"))
       .join("\n");
 
+    const sourceFunctions = extractFunctions(combinedSrc);
+    const sourceEvents = extractEvents(combinedSrc);
+    const sourceErrors = extractErrors(combinedSrc);
+
+    let functions = sourceFunctions;
+    let events = sourceEvents;
+    let errors = sourceErrors;
+
     if (options.fromWasm) {
-      inspectWasmInterface(rootDir, meta.name);
+      const wasmSpec = await inspectWasmInterface(rootDir, meta.name);
+      const sourceFnMap = new Map(sourceFunctions.map((f) => [f.name, f]));
+      const sourceOrder = new Map(sourceFunctions.map((f, idx) => [f.name, idx]));
+      const sourceEvMap = new Map(sourceEvents.map((e) => [e.name, e]));
+      const sourceErrMap = new Map(sourceErrors.map((e) => [e.code, e]));
+
+      functions = [...wasmSpec.functions]
+        .sort((a, b) => {
+          const ia = sourceOrder.get(a.name) ?? Number.MAX_SAFE_INTEGER;
+          const ib = sourceOrder.get(b.name) ?? Number.MAX_SAFE_INTEGER;
+          return ia !== ib ? ia - ib : a.name.localeCompare(b.name);
+        })
+        .map((fn) => {
+          const srcFn = sourceFnMap.get(fn.name);
+          return {
+            name: fn.name,
+            args: fn.args,
+            returnType: fn.returnType,
+            auth: srcFn?.auth ?? "None",
+            doc: fn.doc || srcFn?.doc || "",
+          };
+        });
+
+      events = wasmSpec.events.map((ev) => ({
+        name: ev.name,
+        doc: ev.doc || sourceEvMap.get(ev.name)?.doc || "",
+        fields: ev.fields,
+      }));
+
+      errors = wasmSpec.errors.map((err) => ({
+        name: err.name,
+        code: err.code,
+        doc: err.doc || sourceErrMap.get(err.code)?.doc || "",
+      }));
     }
 
-    return {
+    entries.push({
       name: meta.name,
       title: meta.title,
       testnetId: testnetIds[meta.name] ?? "",
       summary: extractCrateSummary(combinedSrc),
-      functions: extractFunctions(combinedSrc),
-      events: extractEvents(combinedSrc),
-      errors: extractErrors(combinedSrc),
-    };
-  });
+      functions,
+      events,
+      errors,
+    });
+  }
+
+  return entries;
 }
 
-function main() {
+async function main() {
   const fromWasm = process.argv.includes("--from-wasm");
-  const contracts = buildContractReference(repoRoot, { fromWasm });
+  const contracts = await buildContractReference(repoRoot, { fromWasm });
   const outPath = path.join(
     repoRoot,
     "app",
